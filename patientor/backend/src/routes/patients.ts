@@ -14,9 +14,14 @@ router.get("/", (_req, res: Response<NonSensitivePatient[]>) => {
 });
 
 router.post("/", (req, res) => {
-  const newPatient = newPatientParser(req.body);
-  const addedPatient = addPatient(newPatient);
-  res.json(addedPatient);
+  try {
+    const newPatient = newPatientParser(req.body);
+    const addedPatient = addPatient(newPatient);
+    res.json(addedPatient);
+  } catch (error: unknown) {
+    if (error instanceof Error) res.status(400).json({ error: error.message });
+    else res.status(400).json({ error: "error in new patient" });
+  }
 });
 
 export default router;
