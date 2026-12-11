@@ -1,4 +1,5 @@
 import type { NewPatient } from "./types.ts";
+import { Gender } from "./types.ts";
 
 export const newPatientParser = (object: unknown): NewPatient => {
   if (!object || typeof object !== "object")
@@ -15,7 +16,7 @@ export const newPatientParser = (object: unknown): NewPatient => {
       name: parseString(object.name),
       occupation: parseString(object.occupation),
       ssn: parseString(object.ssn),
-      gender: parseString(object.gender),
+      gender: parseGender(object.gender),
       dateOfBirth: parseString(object.dateOfBirth),
     };
     return newPatient;
@@ -25,6 +26,17 @@ export const newPatientParser = (object: unknown): NewPatient => {
 const parseString = (entry: unknown): string => {
   if (entry && isString(entry)) return entry;
   throw new Error("malformed data.");
+};
+
+const parseGender = (entry: unknown): Gender => {
+  if (!entry || !isString(entry) || !isGender(entry)) {
+    throw new Error("malformed gender value");
+  }
+  return entry;
+};
+
+const isGender = (entry: string): entry is Gender => {
+  return (Object.values(Gender) as string[]).includes(entry);
 };
 
 const isString = (str: unknown): str is string => {
