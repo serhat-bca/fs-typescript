@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 export const Gender = {
   Male: "male",
   Female: "female",
@@ -6,20 +8,30 @@ export const Gender = {
 
 export type Gender = (typeof Gender)[keyof typeof Gender];
 
-export interface Diagnosis {
-  code: string;
-  name: string;
-  latin?: string;
-}
+export const DiagnosisSchema = z.object({
+  code: z.string(),
+  name: z.string(),
+  latin: z.string().optional(),
+});
 
-export interface Patient {
-  id: string;
-  name: string;
-  dateOfBirth: string;
-  ssn: string;
-  gender: Gender;
-  occupation: string;
-}
+export type Diagnosis = z.infer<typeof DiagnosisSchema>;
 
-export type NonSensitivePatient = Omit<Patient, "ssn">;
-export type NewPatient = Omit<Patient, "id">;
+export const NewPatientSchema = z.object({
+  name: z.string(),
+  dateOfBirth: z.iso.date(),
+  ssn: z.string(),
+  gender: z.enum(Gender),
+  occupation: z.string(),
+});
+
+export const PatientSchema = NewPatientSchema.extend({
+  id: z.string(),
+});
+
+export const NonSensitivePatientSchema = PatientSchema.omit({
+  ssn: true,
+});
+
+export type NewPatient = z.infer<typeof NewPatientSchema>;
+export type Patient = z.infer<typeof PatientSchema>;
+export type NonSensitivePatient = z.infer<typeof NonSensitivePatientSchema>;
